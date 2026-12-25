@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auguri di Buon Natale! 🎄✨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #9b1b30 0%, #5c0a18 55%, #2b040c 100%);
+      color: #fff8eb;
+      transition: background 0.35s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.disco-mode {
+      animation: disco-bg 1.4s linear infinite;
+    }
+
+    @keyframes disco-bg {
+      0% { background: radial-gradient(circle at top, #b5179e 0%, #3a0ca3 60%, #10002b 100%); }
+      33% { background: radial-gradient(circle at top, #0096c7 0%, #023e8a 60%, #03045e 100%); }
+      66% { background: radial-gradient(circle at top, #2a9d8f 0%, #1b4332 60%, #081c15 100%); }
+      100% { background: radial-gradient(circle at top, #b5179e 0%, #3a0ca3 60%, #10002b 100%); }
+    }
+
+    body.prank-active {
+      animation: none;
+      background: radial-gradient(circle at center, #2a2a35 0%, #111116 65%, #050508 100%);
+    }
+
+    body.screen-shake {
+      animation: shake-screen 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shake-screen {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 4px, 0); }
+      40%, 60% { transform: translate3d(8px, -4px, 0); }
+    }
+
+    canvas#snow {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Befane volanti nella home (cliccabili per Easter Egg!) */
+    .befane-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+      transition: opacity 0.35s ease;
+    }
+
+    .befane-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .befana-wrap {
+      position: absolute;
+      left: 0;
+      top: var(--top, 18%);
+      width: var(--size, 130px);
+      will-change: transform;
+      animation: var(--fly-anim, fly-ltr) var(--dur, 14s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      pointer-events: none;
+    }
+
+    .befana-bob {
+      animation: bob 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .befana-bob.spun {
+      animation: befana-spin 0.6s ease-out;
+    }
+
+    @keyframes befana-spin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(190deg) scale(1.25); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .befana-wrap.rtl .befana-bob {
+      animation-duration: 2.2s;
+    }
+
+    .befana-wrap.rtl svg {
+      transform: scaleX(-1);
+    }
+
+    @keyframes fly-ltr {
+      0% { transform: translateX(-180px); }
+      100% { transform: translateX(calc(100vw + 180px)); }
+    }
+
+    @keyframes fly-rtl {
+      0% { transform: translateX(calc(100vw + 180px)); }
+      100% { transform: translateX(-180px); }
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-20px) rotate(4deg); }
+    }
+
+    .sparkle-dot {
+      animation: twinkle 1.2s ease-in-out infinite;
+    }
+
+    .sparkle-dot:nth-child(2) { animation-delay: 0.4s; }
+    .sparkle-dot:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Schermata iniziale natalizia */
+    .card {
+      position: relative;
+      z-index: 3;
+      width: min(90vw, 450px);
+      padding: 2.3rem 1.9rem 2rem;
+      text-align: center;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1.5px solid rgba(255, 215, 130, 0.4);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.35s ease, opacity 0.3s ease;
+    }
+
+    .card.hidden {
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .top-icon {
+      font-size: 3.6rem;
+      margin-bottom: 0.6rem;
+      display: inline-block;
+      animation: float 2.8s ease-in-out infinite;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .top-icon:active {
+      transform: scale(1.25) rotate(10deg);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 5vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffe39f;
+      text-shadow: 0 2px 14px rgba(255, 200, 80, 0.35);
+      margin-bottom: 0.65rem;
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      line-height: 1.5;
+      color: rgba(255, 245, 230, 0.92);
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .xmas-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      width: 100%;
+      padding: 1.05rem 1.35rem;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #3d090f;
+      background: linear-gradient(135deg, #ffe58f 0%, #f5b942 50%, #ffd66b 100%);
+      box-shadow: 0 10px 28px rgba(245, 185, 66, 0.42), 0 0 0 0 rgba(255, 224, 130, 0.6);
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.2s ease, left 0.25s ease, top 0.25s ease;
+      animation: pulse-glow 2.2s infinite;
+    }
+
+    .xmas-btn.dodging {
+      position: fixed;
+      width: auto;
+      max-width: 85vw;
+      z-index: 20;
+      padding: 0.95rem 1.4rem;
+    }
+
+    .xmas-btn:hover {
+      box-shadow: 0 14px 34px rgba(245, 185, 66, 0.6);
+    }
+
+    .xmas-btn:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 10px 28px rgba(245, 185, 66, 0.42), 0 0 0 0 rgba(255, 224, 130, 0.55); }
+      70% { box-shadow: 0 10px 28px rgba(245, 185, 66, 0.42), 0 0 0 14px rgba(255, 224, 130, 0); }
+      100% { box-shadow: 0 10px 28px rgba(245, 185, 66, 0.42), 0 0 0 0 rgba(255, 224, 130, 0); }
+    }
+
+    .santa-btn {
+      width: 100%;
+      padding: 0.8rem 1.1rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 230, 170, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffefc8;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .santa-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .santa-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tiny-hint {
+      margin-top: 1.1rem;
+      font-size: 0.78rem;
+      color: rgba(255, 235, 200, 0.55);
+      letter-spacing: 0.02em;
+    }
+
+    /* Toast / Fumetto per Easter Egg e Babbo Natale */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      z-index: 30;
+      max-width: min(90vw, 420px);
+      padding: 0.85rem 1.25rem;
+      border-radius: 16px;
+      background: rgba(20, 14, 24, 0.92);
+      border: 1.5px solid rgba(255, 215, 110, 0.5);
+      color: #fff6df;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Schermata suspense spacchettamento */
+    .suspense-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .suspense-stage.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .shaking-gift {
+      font-size: clamp(6rem, 24vmin, 10rem);
+      animation: gift-wiggle 0.22s ease-in-out infinite;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.45));
+    }
+
+    @keyframes gift-wiggle {
+      0%, 100% { transform: rotate(-10deg) scale(1); }
+      50% { transform: rotate(10deg) scale(1.12); }
+    }
+
+    .suspense-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffe39f;
+    }
+
+    .progress-track {
+      width: min(82vw, 300px);
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      border: 1px solid rgba(255, 224, 130, 0.35);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffd166, #ff9f1c, #ffe58f);
+      transition: width 0.2s ease;
+    }
+
+    /* Schermata scherzo */
+    .prank-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.15);
+    }
+
+    .prank-stage.visible {
+      opacity: 1;
+      pointer-events: auto;
+      animation: slam-in 0.55s cubic-bezier(0.17, 1.35, 0.35, 1) forwards;
+    }
+
+    @keyframes slam-in {
+      0% {
+        opacity: 0;
+        transform: scale(0.1) rotate(-18deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.12) rotate(5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .rays {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 180vmax;
+      height: 180vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 215, 100, 0.09) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      pointer-events: none;
+      z-index: -1;
+      animation: spin 18s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .giant-finger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 36px rgba(255, 200, 70, 0.3));
+      animation: wobble 1.6s ease-in-out infinite 0.55s;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .giant-finger svg {
+      width: clamp(210px, 46vmin, 390px);
+      height: auto;
+      display: block;
+    }
+
+    .giant-finger.double svg {
+      width: clamp(145px, 34vmin, 270px);
+    }
+
+    .giant-finger:active {
+      transform: scale(1.18);
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50% { transform: scale(1.07) rotate(3deg); }
+    }
+
+    .prank-text {
+      margin-top: 0.9rem;
+      font-size: clamp(1.45rem, 5.2vw, 2.6rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #ffe36e;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+
+    .prank-counter {
+      margin-top: 0.45rem;
+      font-size: 0.95rem;
+      color: rgba(255, 240, 200, 0.78);
+      min-height: 1.3em;
+    }
+
+    .double-prank-btn {
+      margin-top: 1.35rem;
+      padding: 0.8rem 1.35rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 227, 110, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff3d1;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .double-prank-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.04);
+    }
+
+    .mini-particle {
+      position: fixed;
+      z-index: 25;
+      pointer-events: none;
+      font-size: 2rem;
+      animation: pop-fly 1.15s ease-out forwards;
+    }
+
+    @keyframes pop-fly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(var(--rot));
+      }
+    }
+
+    .falling-item {
+      position: fixed;
+      top: -40px;
+      z-index: 24;
+      pointer-events: none;
+      font-size: 2rem;
+      animation: rain-down var(--fall-dur, 2.1s) ease-in forwards;
+    }
+
+    @keyframes rain-down {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotate(var(--spin, 360deg));
+        opacity: 0.85;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <!-- Befane volanti nella home -->
+  <div class="befane-layer" id="befaneLayer">
+    <div class="befana-wrap" style="--top: 11%; --size: 140px; --dur: 13s; --delay: -2s; --fly-anim: fly-ltr;">
+      <div class="befana-bob" title="Prova a cliccarmi!">
+        <svg viewBox="0 0 180 110" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#ffe380">
+            <circle class="sparkle-dot" cx="14" cy="76" r="3" />
+            <circle class="sparkle-dot" cx="26" cy="86" r="2.2" />
+            <circle class="sparkle-dot" cx="8" cy="64" r="2" />
+          </g>
+          <path d="M18 74 L46 66 L48 80 L16 86 Z" fill="#e6b24c" stroke="#9e6d1c" stroke-width="2" stroke-linejoin="round" />
+          <line x1="20" y1="78" x2="45" y2="71" stroke="#b87e22" stroke-width="1.5" />
+          <line x1="22" y1="83" x2="46" y2="76" stroke="#b87e22" stroke-width="1.5" />
+          <line x1="42" y1="73" x2="162" y2="54" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round" />
+          <rect x="44" y="66" width="6" height="14" rx="2" transform="rotate(-9 47 73)" fill="#d62828" />
+          <path d="M56 64 C48 44, 72 34, 82 48 C88 57, 82 69, 68 70 Z" fill="#b5172a" stroke="#6d0c18" stroke-width="2" />
+          <path d="M62 44 L73 41" stroke="#ffd166" stroke-width="3" stroke-linecap="round" />
+          <path d="M74 68 C78 46, 98 36, 114 44 L122 68 C108 74, 88 76, 74 68 Z" fill="#2b2d42" />
+          <path d="M96 42 C82 44, 74 52, 64 50 C72 58, 86 56, 100 48 Z" fill="#e63946" />
+          <path d="M94 70 L102 82 L114 78 L104 68 Z" fill="#1a1a24" />
+          <circle cx="112" cy="34" r="10.5" fill="#f7cfb0" />
+          <path d="M121 32 L129 35 L121 38 Z" fill="#f7cfb0" />
+          <circle cx="116" cy="32" r="1.4" fill="#2b2d42" />
+          <path d="M116 39 Q119 41 122 39" fill="none" stroke="#8d5524" stroke-width="1.3" stroke-linecap="round" />
+          <path d="M96 28 C100 10, 116 8, 125 26 Z" fill="#3a0ca3" />
+          <ellipse cx="111" cy="27" rx="17" ry="4.5" transform="rotate(8 111 27)" fill="#3a0ca3" />
+          <path d="M100 25 Q112 28 122 25" fill="none" stroke="#ffd166" stroke-width="2.5" />
+          <path d="M108 46 L126 58" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" />
+          <circle cx="127" cy="59" r="3.5" fill="#f7cfb0" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="befana-wrap rtl" style="--top: 74%; --size: 120px; --dur: 15.5s; --delay: -6s; --fly-anim: fly-rtl;">
+      <div class="befana-bob" title="Prova a cliccarmi!">
+        <svg viewBox="0 0 180 110" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#ffe380">
+            <circle class="sparkle-dot" cx="14" cy="76" r="3" />
+            <circle class="sparkle-dot" cx="26" cy="86" r="2.2" />
+            <circle class="sparkle-dot" cx="8" cy="64" r="2" />
+          </g>
+          <path d="M18 74 L46 66 L48 80 L16 86 Z" fill="#e6b24c" stroke="#9e6d1c" stroke-width="2" stroke-linejoin="round" />
+          <line x1="20" y1="78" x2="45" y2="71" stroke="#b87e22" stroke-width="1.5" />
+          <line x1="22" y1="83" x2="46" y2="76" stroke="#b87e22" stroke-width="1.5" />
+          <line x1="42" y1="73" x2="162" y2="54" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round" />
+          <rect x="44" y="66" width="6" height="14" rx="2" transform="rotate(-9 47 73)" fill="#2a9d8f" />
+          <path d="M56 64 C48 44, 72 34, 82 48 C88 57, 82 69, 68 70 Z" fill="#2a9d8f" stroke="#185e55" stroke-width="2" />
+          <path d="M62 44 L73 41" stroke="#ffd166" stroke-width="3" stroke-linecap="round" />
+          <path d="M74 68 C78 46, 98 36, 114 44 L122 68 C108 74, 88 76, 74 68 Z" fill="#2b2d42" />
+          <path d="M96 42 C82 44, 74 52, 64 50 C72 58, 86 56, 100 48 Z" fill="#f4a261" />
+          <path d="M94 70 L102 82 L114 78 L104 68 Z" fill="#1a1a24" />
+          <circle cx="112" cy="34" r="10.5" fill="#f7cfb0" />
+          <path d="M121 32 L129 35 L121 38 Z" fill="#f7cfb0" />
+          <circle cx="116" cy="32" r="1.4" fill="#2b2d42" />
+          <path d="M116 39 Q119 41 122 39" fill="none" stroke="#8d5524" stroke-width="1.3" stroke-linecap="round" />
+          <path d="M96 28 C100 10, 116 8, 125 26 Z" fill="#6a1b9a" />
+          <ellipse cx="111" cy="27" rx="17" ry="4.5" transform="rotate(8 111 27)" fill="#6a1b9a" />
+          <path d="M100 25 Q112 28 122 25" fill="none" stroke="#ffd166" stroke-width="2.5" />
+          <path d="M108 46 L126 58" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" />
+          <circle cx="127" cy="59" r="3.5" fill="#f7cfb0" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="befana-wrap" style="--top: 30%; --size: 86px; --dur: 19s; --delay: -11s; --fly-anim: fly-ltr; opacity: 0.82;">
+      <div class="befana-bob" title="Prova a cliccarmi!">
+        <svg viewBox="0 0 180 110" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#ffe380">
+            <circle class="sparkle-dot" cx="14" cy="76" r="3" />
+            <circle class="sparkle-dot" cx="26" cy="86" r="2.2" />
+          </g>
+          <path d="M18 74 L46 66 L48 80 L16 86 Z" fill="#e6b24c" stroke="#9e6d1c" stroke-width="2" stroke-linejoin="round" />
+          <line x1="42" y1="73" x2="162" y2="54" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round" />
+          <path d="M56 64 C48 44, 72 34, 82 48 C88 57, 82 69, 68 70 Z" fill="#d62828" stroke="#6d0c18" stroke-width="2" />
+          <path d="M74 68 C78 46, 98 36, 114 44 L122 68 C108 74, 88 76, 74 68 Z" fill="#2b2d42" />
+          <path d="M96 42 C82 44, 74 52, 64 50 C72 58, 86 56, 100 48 Z" fill="#ffd166" />
+          <circle cx="112" cy="34" r="10.5" fill="#f7cfb0" />
+          <path d="M121 32 L129 35 L121 38 Z" fill="#f7cfb0" />
+          <path d="M96 28 C100 10, 116 8, 125 26 Z" fill="#1d3557" />
+          <ellipse cx="111" cy="27" rx="17" ry="4.5" transform="rotate(8 111 27)" fill="#1d3557" />
+          <path d="M108 46 L126 58" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biglietto iniziale -->
+  <main class="card" id="card">
+    <div class="top-icon" id="treeEasterEgg" title="Tocca l'albero...">🎄</div>
+    <h1>Buon Natale!</h1>
+    <p class="subtitle">
+      Quest'anno ho preparato un augurio davvero speciale pensato apposta per te ✨
+    </p>
+    <div class="btn-stack">
+      <button class="xmas-btn" id="openBtn" type="button">
+        🎁 Auguri di Buon Natale, clicca qui!
+      </button>
+      <button class="santa-btn" id="santaBtn" type="button">
+        🎅 Oppure chiedi un regalo a Babbo Natale
+      </button>
+    </div>
+    <p class="tiny-hint">✨ Consiglio: tocca le Befane o l'albero se trovi qualcosa di strano...</p>
+  </main>
+
+  <!-- Fase suspense finto pacco regalo -->
+  <section class="suspense-stage" id="suspenseStage" aria-hidden="true">
+    <div class="shaking-gift">🎁</div>
+    <p class="suspense-label" id="suspenseLabel">Sto scartando il tuo regalo...</p>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </section>
+
+  <!-- Schermata scherzo -->
+  <section class="prank-stage" id="prankStage" aria-hidden="true">
+    <div class="rays"></div>
+    <div class="giant-finger" id="giantFinger" role="img" aria-label="Dito medio gigante"></div>
+    <p class="prank-text" id="prankText">Buon Natale anche a te! 🎄😂</p>
+    <p class="prank-counter" id="prankCounter">Tocca il dito se non ti è bastato</p>
+    <button class="double-prank-btn" id="doublePrankBtn" type="button">
+      🥺 Dai scherzavo, fammi vedere il vero regalo
+    </button>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Effetto neve animata
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1.2,
+        speed: Math.random() * 1.2 + 0.5,
+        drift: (Math.random() - 0.5) * 0.6
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > canvas.height) {
+          f.y = -f.r;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      ctx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    drawSnow();
+
+    // Audio sintetizzato via Web Audio API (nessun file esterno!)
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+        return sharedAudioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playBoing(startFreq = 260, endFreq = 580) {
+      try {
+        const audio = getAudioCtx();
+        if (!audio) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(startFreq, audio.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, audio.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.16, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + 0.2);
+      } catch (err) {}
+    }
+
+    function playSparkleChime() {
+      try {
+        const audio = getAudioCtx();
+        if (!audio) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = "sine";
+          const t = audio.currentTime + idx * 0.06;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      } catch (err) {}
+    }
+
+    // Jingle Bells natalizio (stile carillon) che accelera e poi stona sul più bello!
+    function playJingleSuspense() {
+      try {
+        const audio = getAudioCtx();
+        if (!audio) return;
+        const notes = [
+          // Jin-gle bells,
+          { f: 659.25, t: 0.00, d: 0.16 },
+          { f: 659.25, t: 0.18, d: 0.16 },
+          { f: 659.25, t: 0.36, d: 0.32 },
+          // jin-gle bells,
+          { f: 659.25, t: 0.72, d: 0.16 },
+          { f: 659.25, t: 0.90, d: 0.16 },
+          { f: 659.25, t: 1.08, d: 0.32 },
+          // jin-gle all the...
+          { f: 659.25, t: 1.44, d: 0.15 },
+          { f: 783.99, t: 1.61, d: 0.15 },
+          { f: 523.25, t: 1.78, d: 0.15 },
+          { f: 587.33, t: 1.95, d: 0.15 },
+          // ...WAAAY! (nota stonatissima prima del trombone!)
+          { f: 622.25, t: 2.10, d: 0.25, sour: true }
+        ];
+        notes.forEach(({ f, t, d, sour }) => {
+          const osc = audio.createOscillator();
+          const overtone = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = sour ? "sawtooth" : "triangle";
+          overtone.type = "sine";
+          osc.frequency.setValueAtTime(f, audio.currentTime + t);
+          overtone.frequency.setValueAtTime(sour ? f * 1.09 : f * 2, audio.currentTime + t);
+          if (sour) {
+            osc.frequency.exponentialRampToValueAtTime(f * 0.72, audio.currentTime + t + d);
+          }
+          gain.gain.setValueAtTime(sour ? 0.22 : 0.15, audio.currentTime + t);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + t + d);
+          osc.connect(gain);
+          overtone.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(audio.currentTime + t);
+          overtone.start(audio.currentTime + t);
+          osc.stop(audio.currentTime + t + d + 0.02);
+          overtone.stop(audio.currentTime + t + d + 0.02);
+        });
+      } catch (err) {}
+    }
+
+    // Trombone stonato "wah-wah-waaah" allo scherzo
+    function playPrankSound(pitchScale = 1) {
+      try {
+        const audio = getAudioCtx();
+        if (!audio) return;
+        const notes = [
+          { freq: 311.13 * pitchScale, start: 0.0, dur: 0.24 },
+          { freq: 293.66 * pitchScale, start: 0.26, dur: 0.24 },
+          { freq: 277.18 * pitchScale, start: 0.52, dur: 0.24 },
+          { freq: 261.63 * pitchScale, start: 0.78, dur: 0.8, slideTo: 225 * pitchScale }
+        ];
+
+        notes.forEach(({ freq, start, dur, slideTo }) => {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, audio.currentTime + start);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, audio.currentTime + start + dur);
+          }
+
+          const filter = audio.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(950, audio.currentTime + start);
+
+          gain.gain.setValueAtTime(0.001, audio.currentTime + start);
+          gain.gain.exponentialRampToValueAtTime(0.2, audio.currentTime + start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + start + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audio.destination);
+
+          osc.start(audio.currentTime + start);
+          osc.stop(audio.currentTime + start + dur + 0.02);
+        });
+      } catch (err) {}
+    }
+
+    // Toast notifiche simpatiche
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
+    }
+
+    // Esplosione di particelle
+    function spawnBurst(x, y, symbols = ["🖕"], count = 20) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "mini-particle";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 90 + Math.random() * 210;
+        el.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        el.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+        el.style.setProperty("--rot", (Math.random() * 120 - 60) + "deg");
+        document.body.appendChild(el);
+        el.addEventListener("animationend", () => el.remove());
+      }
+    }
+
+    // Pioggia di oggetti dall'alto (carbone, caramelle, ecc.)
+    function spawnRain(symbols, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "falling-item";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = (Math.random() * 94 + 3) + "vw";
+        el.style.setProperty("--fall-dur", (1.6 + Math.random() * 1.3) + "s");
+        el.style.setProperty("--spin", (Math.random() * 540 - 270) + "deg");
+        el.style.animationDelay = (Math.random() * 0.5) + "s";
+        document.body.appendChild(el);
+        el.addEventListener("animationend", () => el.remove());
+      }
+    }
+
+    // SVG vettoriale nitidissimo del dito medio gigante (sempre visibile su ogni PC e smartphone!)
+    const MIDDLE_FINGER_SVG = `
+      <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="handGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffe066" />
+            <stop offset="55%" stop-color="#ffbe2e" />
+            <stop offset="100%" stop-color="#e59819" />
+          </linearGradient>
+          <linearGradient id="handShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f3a712" />
+            <stop offset="100%" stop-color="#cc7a00" />
+          </linearGradient>
+        </defs>
+        <!-- Dito medio alzato -->
+        <rect x="86" y="16" width="46" height="145" rx="23" fill="url(#handGrad)" stroke="#7a4600" stroke-width="6" />
+        <!-- Unghia e pieghe nocca -->
+        <rect x="96" y="26" width="26" height="22" rx="10" fill="#fff2b2" opacity="0.7" />
+        <path d="M97 82 Q109 88 121 82" fill="none" stroke="#a66300" stroke-width="4" stroke-linecap="round" />
+        <path d="M99 108 Q109 113 119 108" fill="none" stroke="#a66300" stroke-width="3.5" stroke-linecap="round" />
+        <!-- Palmo -->
+        <path d="M46 142 C46 122, 174 122, 174 142 L174 202 C174 244, 145 266, 110 266 C75 266, 46 244, 46 202 Z" fill="url(#handGrad)" stroke="#7a4600" stroke-width="6" />
+        <!-- Indice piegato -->
+        <rect x="46" y="112" width="42" height="58" rx="20" fill="url(#handGrad)" stroke="#7a4600" stroke-width="6" />
+        <!-- Anulare piegato -->
+        <rect x="130" y="116" width="40" height="56" rx="19" fill="url(#handGrad)" stroke="#7a4600" stroke-width="6" />
+        <!-- Mignolo piegato -->
+        <rect x="156" y="132" width="34" height="50" rx="16" fill="url(#handShade)" stroke="#7a4600" stroke-width="6" />
+        <!-- Pollice piegato davanti -->
+        <path d="M48 164 C32 164, 28 190, 46 202 L92 206 C108 206, 112 184, 98 174 L68 164 Z" fill="url(#handGrad)" stroke="#7a4600" stroke-width="6" stroke-linejoin="round" />
+        <!-- Linea del palmo -->
+        <path d="M84 218 Q114 226 144 208" fill="none" stroke="#a66300" stroke-width="4.5" stroke-linecap="round" />
+      </svg>
+    `;
+
+    const giantFinger = document.getElementById("giantFinger");
+    giantFinger.innerHTML = MIDDLE_FINGER_SVG;
+
+    // 1) Pulsante civetta dispettoso: scappa le prime 2 volte senza mai uscire dallo schermo!
+    const openBtn = document.getElementById("openBtn");
+    const card = document.getElementById("card");
+    const befaneLayer = document.getElementById("befaneLayer");
+    const suspenseStage = document.getElementById("suspenseStage");
+    const suspenseLabel = document.getElementById("suspenseLabel");
+    const progressBar = document.getElementById("progressBar");
+    const prankStage = document.getElementById("prankStage");
+    const prankText = document.getElementById("prankText");
+    const prankCounter = document.getElementById("prankCounter");
+    const doublePrankBtn = document.getElementById("doublePrankBtn");
+
+    let dodges = 0;
+    const maxDodges = 2;
+    const dodgeLabels = [
+      "🏃‍♂️ Ops! Troppo lento, clicca qui!",
+      "😜 Dai, stavolta giuro che sto fermo!"
+    ];
+
+    function dodgeButton() {
+      if (dodges >= maxDodges) return false;
+      openBtn.textContent = dodgeLabels[dodges];
+      dodges++;
+      playBoing(300, 620);
+
+      // Sposta il bottone direttamente nel body così position:fixed resta sempre dentro lo schermo!
+      if (openBtn.parentElement !== document.body) {
+        document.body.appendChild(openBtn);
+      }
+      openBtn.classList.add("dodging");
+
+      const rect = openBtn.getBoundingClientRect();
+      const btnW = Math.min(rect.width || 280, window.innerWidth - 40);
+      const btnH = rect.height || 58;
+      const padX = Math.max(20, Math.floor(window.innerWidth * 0.12));
+      const padY = Math.max(24, Math.floor(window.innerHeight * 0.14));
+      const maxX = Math.max(padX, window.innerWidth - btnW - padX);
+      const maxY = Math.max(padY, window.innerHeight - btnH - padY);
+      const nextX = Math.floor(padX + Math.random() * Math.max(1, maxX - padX));
+      const nextY = Math.floor(padY + Math.random() * Math.max(1, maxY - padY));
+      openBtn.style.left = nextX + "px";
+      openBtn.style.top = nextY + "px";
+      return true;
+    }
+
+    // Su desktop scappa al passaggio del cursore; su telefono scappa ai primi 2 tap
+    const supportsHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+    if (supportsHover) {
+      openBtn.addEventListener("mouseenter", () => {
+        if (dodges < maxDodges) dodgeButton();
+      });
+    }
+
+    let prankStarted = false;
+    openBtn.addEventListener("click", (e) => {
+      if (dodges < maxDodges) {
+        dodgeButton();
+        return;
+      }
+      if (prankStarted) return;
+      prankStarted = true;
+
+      // Nascondi home e avvia suspense finto pacco regalo
+      openBtn.style.display = "none";
+      card.classList.add("hidden");
+      befaneLayer.classList.add("hidden");
+      suspenseStage.classList.add("visible");
+      suspenseStage.setAttribute("aria-hidden", "false");
+      playJingleSuspense();
+
+      const steps = [
+        { pct: 32, text: "Sto scartando il tuo regalo speciale..." },
+        { pct: 68, text: "Controllo se sei stato buono..." },
+        { pct: 99, text: "Ci siamo quasi... 99%!" }
+      ];
+
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          progressBar.style.width = step.pct + "%";
+          suspenseLabel.textContent = step.text;
+        }, idx * 700 + 80);
+      });
+
+      // Esplosione finale dello scherzo!
+      setTimeout(() => {
+        suspenseStage.classList.remove("visible");
+        suspenseStage.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("disco-mode");
+        document.body.classList.add("prank-active", "screen-shake");
+        prankStage.classList.add("visible");
+        prankStage.setAttribute("aria-hidden", "false");
+        document.title = "🖕 Buon Natale!";
+        if (navigator.vibrate) navigator.vibrate([120, 60, 260]);
+        playPrankSound(1);
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ["🖕", "😂", "🎄", "🪨", "🎉"], 28);
+        spawnRain(["🪨", "😂", "🖕"], 18);
+        setTimeout(() => document.body.classList.remove("screen-shake"), 500);
+      }, 2200);
+    });
+
+    // 2) Bottone secondario esca: Babbo Natale che manda carbone
+    const santaBtn = document.getElementById("santaBtn");
+    const santaExcuses = [
+      "🎅 Babbo Natale ha controllato la lista dei buoni... per te solo CARBONE! 🪨",
+      "🦌 Le renne sono in sciopero, clicca il pulsante dorato!",
+      "🎅 Hai chiesto troppo quest'anno! Ecco altro carbone gratis 🪨🪨",
+      "📜 Sei ultimo in classifica dei buoni, riprova a Natale 2035!"
+    ];
+    let santaClicks = 0;
+    santaBtn.addEventListener("click", () => {
+      playBoing(420, 180);
+      showToast(santaExcuses[santaClicks % santaExcuses.length], 3200);
+      spawnRain(["🪨", "🎅", "💨"], 12);
+      santaClicks++;
+    });
+
+    // 3) Easter Egg Befane volanti cliccabili
+    const befanaLines = [
+      "🧹 Ehi! Non si tocca la Befana in volo! Tieni un po' di carbone 🪨",
+      "✨ Quest'anno calza piena di caramelle... e un pizzico di dispetti! 🍬",
+      "🧙‍♀️ La Befana vien di notte, ma oggi fa gli straordinari di Natale!",
+      "🧹 Attento alla scopa! Clicca il regalo dorato se hai coraggio!"
+    ];
+    let befanaClicks = 0;
+    document.querySelectorAll(".befana-bob").forEach((befana) => {
+      befana.addEventListener("click", (e) => {
+        e.stopPropagation();
+        befana.classList.remove("spun");
+        void befana.offsetWidth;
+        befana.classList.add("spun");
+        playSparkleChime();
+        spawnBurst(e.clientX, e.clientY, ["✨", "🍬", "🪨", "⭐"], 12);
+        showToast(befanaLines[befanaClicks % befanaLines.length], 3000);
+        befanaClicks++;
+      });
+    });
+
+    // 4) Easter Egg Alberello segreto (3 clic -> Modalità Discoteca Natalizia)
+    const treeEasterEgg = document.getElementById("treeEasterEgg");
+    let treeClicks = 0;
+    treeEasterEgg.addEventListener("click", (e) => {
+      treeClicks++;
+      playBoing(350 + treeClicks * 80, 520 + treeClicks * 90);
+      spawnBurst(e.clientX, e.clientY, ["✨", "🎄", "⭐"], 8);
+      if (treeClicks === 3) {
+        document.body.classList.toggle("disco-mode");
+        playSparkleChime();
+        showToast("🕺 EASTER EGG SBLOCCATO: Modalità Discoteca Natalizia! 🎉", 3400);
+        treeClicks = 0;
+      }
+    });
+
+    // 5) Interazioni nella schermata dello scherzo + Doppio Scherzo
+    let fingerTaps = 0;
+    giantFinger.addEventListener("click", (e) => {
+      fingerTaps++;
+      playBoing(240 + Math.min(fingerTaps * 25, 300), 460);
+      spawnBurst(e.clientX, e.clientY, ["🖕", "😂", "💥"], 14);
+      const funnyCounts = [
+        "Te lo sei proprio meritato 😂",
+        `Colpi ricevuti: ${fingerTaps} 🖕`,
+        `Ancora qui?! Siamo a ${fingerTaps}! 😂`,
+        `Record mondiale: ${fingerTaps} dita medie! 🏆`
+      ];
+      prankCounter.textContent = fingerTaps === 1
+        ? funnyCounts[0]
+        : fingerTaps < 5
+          ? funnyCounts[1]
+          : fingerTaps < 10
+            ? funnyCounts[2]
+            : funnyCounts[3];
+    });
+
+    let doublePrankDone = false;
+    doublePrankBtn.addEventListener("click", () => {
+      if (!doublePrankDone) {
+        doublePrankDone = true;
+        giantFinger.classList.add("double");
+        giantFinger.innerHTML = MIDDLE_FINGER_SVG + MIDDLE_FINGER_SVG;
+        prankText.textContent = "AHAHAH CI SEI RICASCAATO! 😂🔥";
+        doublePrankBtn.textContent = "🔄 Rifallo vedere a qualcun altro";
+        document.body.classList.add("screen-shake");
+        if (navigator.vibrate) navigator.vibrate([100, 40, 100, 40, 300]);
+        playPrankSound(0.86);
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ["🖕", "🤣", "🔥", "🎉"], 34);
+        spawnRain(["🖕", "😂", "🪨"], 22);
+        setTimeout(() => document.body.classList.remove("screen-shake"), 500);
+      } else {
+        location.reload();
+      }
+    });
+  </script>
+</body>
+</html>
